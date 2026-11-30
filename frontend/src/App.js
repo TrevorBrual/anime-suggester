@@ -49,6 +49,7 @@ function App() {
           <option value = "Romance">Romance</option>
           <option value = "Sports">Sports</option>
           <option value = "Sci-Fi">Sci-Fi</option>
+          <option value = "Mystery">Mystery</option>
         </select>
         <label style={{ marginLeft: "10px"}}><strong>Vibe: </strong></label>
         <select onChange = {(e) => setVibe(e.target.value)}>

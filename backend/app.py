@@ -13,7 +13,7 @@ def recommend():
     data = request.get_json()
     user_genre = data.get('genre')
     user_vibe = data.get('vibe')
-    user_ratings = data.get('rating') 
+    user_ratings = data.get('ratings') 
     
     recommendations = []
     # for anime in anime_list:
@@ -22,7 +22,7 @@ def recommend():
     #             recommendations.append(anime)
 
     for anime in anime_list:
-        match_genre = (user_genre in anime['genre'] or user_genre == anime['genre'])
+        match_genre = (user_genre == "Any" or user_genre == anime['genre'])
         match_vibe = (user_vibe == "Any" or user_vibe == anime['vibe'])
         # Check if the anime matches the user's rating preferences
         # If the user slected No rating (empty list), then match all rating animes 
