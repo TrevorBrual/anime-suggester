@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from anime_data import anime_list
+from anime_api import search_anime, AnimeApiError
 
 # Initialize Flask app (The Home Route, as shows the form)
 app = Flask(__name__)
@@ -11,32 +11,23 @@ CORS(app)
 def recommend():
     # React sends data as JSON, not a Form
     data = request.get_json()
-    user_genre = data.get('genre')
-    user_vibe = data.get('vibe')
-    user_ratings = data.get('ratings') 
-    
-    recommendations = []
-    # for anime in anime_list:
-    #     if user_genre in anime['genre'] or user_genre == 'Any':
-    #         if user_vibe == "Any" or user_vibe == anime['vibe']:
-    #             recommendations.append(anime)
 
-    for anime in anime_list:
-        match_genre = (user_genre == "Any" or user_genre == anime['genre'])
-        match_vibe = (user_vibe == "Any" or user_vibe == anime['vibe'])
-        # Check if the anime matches the user's rating preferences
-        # If the user slected No rating (empty list), then match all rating animes 
-        # Otherwise, we check if the anime's rating is the one of the user's 
-        if not user_ratings:
-            match_rating = True
-        else:
-            match_rating = (anime.get('rating') in user_ratings)
-        
-        if match_genre and match_vibe and match_rating:
-            recommendations.append(anime)
-    # Return the list as JSON (JavaScript Object Notation)
-    return jsonify(recommendations)
+    try:
+        results = search_anime(
+            genre=data.get('genre', 'Any'),
+            vibe=data.get('vibe', 'Any'),
+            ratings=data.get('ratings', []),
+            page=data.get('page', 1),
+        )
+    except ValueError as error:
+        # React sent a filter we don't know
+        return jsonify({"error": str(error)}), 400
+    except AnimeApiError as error:
+        # The anime API is down or is limiting us
+        return jsonify({"error": str(error)}), 502
+
+    # Return the results as JSON (JavaScript Object Notation)
+    return jsonify(results)
 
 if __name__ == '__main__':
     app.run(debug=True)
-    
